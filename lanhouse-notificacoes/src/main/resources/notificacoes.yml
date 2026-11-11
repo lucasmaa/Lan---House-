@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: lanhouse-notificacoes
+
+  datasource:
+    hikari:
+      # Este serviço só lê a tabela pc; quem grava o status é o Serviço Núcleo.
+      read-only: true
+      maximum-pool-size: 2
+
+server:
+  port: 8083
+
+lanhouse:
+  notificacoes:
+    # De quanto em quanto tempo a tabela pc é relida para detectar mudanças.
+    intervalo-ms: 2000
+    # Painel do operador acessa este serviço direto (sem passar pelo gateway).
+    origens-permitidas: http://localhost:5175,http://localhost:5173

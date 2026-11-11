@@ -1,0 +1,12 @@
+# A conexão com o banco (URL, usuário e senha) NÃO é repetida aqui: ela vem do
+# application.yml do Serviço Núcleo (lanhouse-backend), importado abaixo.
+# O segundo import (relatorios.yml) é processado depois e por isso sobrescreve
+# o que for específico deste serviço (porta, ddl-auto, read-only...).
+#
+# Rode a partir da pasta lanhouse-relatorios, ou aponte LANHOUSE_NUCLEO_CONFIG
+# para o caminho do application.yml do núcleo.
+spring:
+  config:
+    import:
+      - file:${LANHOUSE_NUCLEO_CONFIG:../lanhouse-backend/src/main/resources/application.yml}
+      - classpath:relatorios.yml

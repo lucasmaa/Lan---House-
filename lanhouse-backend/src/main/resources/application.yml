@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: lanhouse-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/lanhouse
+    username: postgres
+    password: damasceno
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # 'update' é conveniente em desenvolvimento; troque para 'validate'
+      # e use uma ferramenta de migration (Flyway/Liquibase) antes de produção.
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+server:
+  # Porta interna do Serviço Núcleo. A entrada pública (8080) é o lanhouse-gateway,
+  # que encaminha /api/** e /ws/pc/** para cá.
+  port: 8081
+  # Atrás do gateway, o IP remoto seria sempre o do gateway. Com 'native' o Tomcat
+  # usa o X-Forwarded-For enviado pelo gateway, e o PC continua sendo registrado
+  # com o IP real do agente (PcWebSocketHandler.extrairIp).
+  forward-headers-strategy: native
+
+# Tarifa por hora usada no cálculo do valor da sessão (RN08).
+# Ponto em aberto no doc de requisitos - por enquanto fixo aqui.
+lanhouse:
+  tarifa:
+    valor-hora: 6.00

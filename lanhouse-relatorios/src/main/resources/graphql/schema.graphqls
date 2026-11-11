@@ -1,0 +1,43 @@
+# Datas no formato ISO: "2026-11-03" (dia) e "2026-11-03T14:30:00" (data e hora).
+
+type Query {
+    "Sessões (mais recentes primeiro). Filtros opcionais por usuário e por intervalo de dias (inclusivo)."
+    historicoSessoes(usuarioId: ID, dataInicio: String, dataFim: String, limite: Int = 100): [Sessao!]!
+
+    "Receita do dia (RF32): soma das recargas menos soma dos reembolsos. Sem 'data', usa hoje."
+    receitaDoDia(data: String): ReceitaDoDia!
+
+    "Uso de cada PC no dia (sessões que tocaram o dia). Sem 'data', usa hoje."
+    usoDePcs(data: String): [UsoPc!]!
+}
+
+type Sessao {
+    id: ID!
+    pcNome: String!
+    usuarioId: ID!
+    usuarioNome: String!
+    inicio: String!
+    fim: String
+    duracaoMinutos: Int!
+    valorTotal: Float
+    ativa: Boolean!
+}
+
+type ReceitaDoDia {
+    data: String!
+    totalRecargas: Float!
+    quantidadeRecargas: Int!
+    totalReembolsos: Float!
+    quantidadeReembolsos: Int!
+    receitaLiquida: Float!
+}
+
+type UsoPc {
+    pcId: ID!
+    nome: String!
+    categoria: String
+    status: String!
+    quantidadeSessoes: Int!
+    minutosUsados: Int!
+    emUsoAgora: Boolean!
+}

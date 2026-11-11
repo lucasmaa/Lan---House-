@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: lanhouse-relatorios
+
+  datasource:
+    hikari:
+      # Garante no driver que este serviço só lê (as transações saem READ ONLY).
+      read-only: true
+
+  jpa:
+    hibernate:
+      # O schema é do Serviço Núcleo; aqui nunca criamos nem alteramos tabelas.
+      ddl-auto: none
+    show-sql: false
+    open-in-view: false
+
+  graphql:
+    path: /graphql
+    graphiql:
+      # Interface de teste em http://localhost:8082/graphiql (acesso direto, sem gateway)
+      enabled: true
+
+server:
+  port: 8082

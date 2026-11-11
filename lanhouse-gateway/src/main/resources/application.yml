@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: lanhouse-gateway
+
+  cloud:
+    gateway:
+      # CORS centralizado aqui (antes ficava no lanhouse-backend). Os serviços
+      # internos não mandam cabeçalhos CORS, então não há duplicação.
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins:
+              - http://localhost:3000
+              - http://localhost:5173
+              - http://localhost:5174
+              # App do usuário roda em 127.0.0.1 para não dividir o cookie de sessão
+              # com o painel do operador (que usa localhost).
+              - http://127.0.0.1:5174
+              - http://localhost:5175
+            allowed-methods: GET, POST, PUT, DELETE
+            allowed-headers: "*"
+            allow-credentials: true
+
+      # O gateway já validou a origem acima; os serviços internos não têm CORS
+      # configurado e recusariam (403) qualquer requisição com Origin de outra porta.
+      default-filters:
+        - RemoveRequestHeader=Origin
+
+      routes:
+        # Agentes dos PCs (RF14) continuam conectando em ws://host:8080/ws/pc?nome=PC-01
+        - id: nucleo-agentes-ws
+          uri: ws://localhost:8081
+          predicates:
+            - Path=/ws/pc/**
+
+        # API REST do Serviço Núcleo (lanhouse-backend)
+        - id: nucleo-api
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/**
+
+        # GraphQL do Serviço de Relatórios - só para operador logado no núcleo
+        - id: relatorios-graphql
+          uri: http://localhost:8082
+          predicates:
+            - Path=/graphql
+          filters:
+            - ExigeOperadorAutenticado
+
+server:
+  port: 8080
+
+lanhouse:
+  servicos:
+    nucleo-url: http://localhost:8081
