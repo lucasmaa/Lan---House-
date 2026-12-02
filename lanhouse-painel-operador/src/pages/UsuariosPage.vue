@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { apiFetch } from '../api/client'
 import { usePcsAoVivo } from '../api/statusPcs'
 import AdicionarSaldoModal from '../components/AdicionarSaldoModal.vue'
+import PcCard from '../components/PcCard.vue'
 
 // Releitura de segurança das sessões (ex.: pacote comprado estende a duração
 // sem mudar o status do PC). Mudanças de status já disparam releitura na hora.
@@ -94,11 +95,6 @@ function abrirAdicionarSaldo(pc) {
   if (sessao) sessaoAdicionarSaldo.value = sessao
 }
 
-function quadradoClassName(status) {
-  if (status === 'LIVRE') return 'border-green-500/70 bg-green-500/10'
-  if (status === 'EM_USO') return 'border-purple-mid bg-purple-deep/40 shadow-[0_0_18px_rgba(144,95,168,0.35)]'
-  return 'border-text-muted/20 bg-bg-panel/40 opacity-60'
-}
 </script>
 
 <template>
@@ -108,38 +104,16 @@ function quadradoClassName(status) {
     <p v-if="pcs === null" class="mt-4 text-text-muted">Conectando ao status dos PCs...</p>
     <p v-else-if="pcs.length === 0" class="mt-4 text-text-muted">Nenhum PC cadastrado.</p>
     <!-- Largura limitada (~70% da área de conteúdo) para os quadrados ficarem menores. -->
-    <div v-else class="mx-auto mt-4 flex max-w-[784px] flex-col gap-2 sm:gap-3">
-      <div v-for="(fileira, indice) in fileiras" :key="indice" class="grid grid-cols-5 gap-2 sm:gap-3">
-        <div
+    <div v-else class="mx-auto mt-4 flex max-w-[900px] flex-col gap-4 sm:gap-6">
+      <div v-for="(fileira, indice) in fileiras" :key="indice" class="grid grid-cols-5 gap-3 sm:gap-4">
+        <PcCard
           v-for="pc in fileira"
           :key="pc.id"
-          :role="sessaoClicavel(pc) ? 'button' : undefined"
-          :tabindex="sessaoClicavel(pc) ? 0 : undefined"
-          :aria-label="sessaoClicavel(pc) ? `Adicionar saldo para ${sessaoClicavel(pc).usuarioNome} (${pc.nome})` : undefined"
-          :class="`flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border p-1 text-center transition-colors duration-300 sm:gap-1 sm:p-1.5 ${quadradoClassName(pc.status)} ${sessaoClicavel(pc) ? 'cursor-pointer hover:border-purple-glow' : ''}`"
-          @click="abrirAdicionarSaldo(pc)"
-          @keydown.enter="abrirAdicionarSaldo(pc)"
-        >
-          <span class="max-w-full truncate font-display text-xs font-bold text-text-primary sm:text-base">{{ pc.nome }}</span>
-
-          <span v-if="pc.status === 'LIVRE'" class="font-display text-[10px] font-semibold tracking-wide text-green-400 sm:text-xs">
-            LIVRE
-          </span>
-          <template v-else-if="pc.status === 'EM_USO'">
-            <span
-              v-if="sessaoPorPc.get(pc.nome)"
-              class="font-display text-sm font-bold tabular-nums text-purple-glow sm:text-xl"
-            >
-              {{ formatRestante(sessaoPorPc.get(pc.nome)) }}
-            </span>
-            <span v-else class="font-display text-[10px] font-semibold tracking-wide text-purple-glow sm:text-xs">
-              EM USO
-            </span>
-          </template>
-          <span v-else class="font-display text-[10px] font-semibold tracking-wide text-text-muted sm:text-xs">
-            {{ pc.status }}
-          </span>
-        </div>
+          :pc="pc"
+          :tempo-restante="sessaoPorPc.get(pc.nome) ? formatRestante(sessaoPorPc.get(pc.nome)) : null"
+          :clicavel="!!sessaoClicavel(pc)"
+          @clicar="abrirAdicionarSaldo(pc)"
+        />
       </div>
     </div>
   </section>

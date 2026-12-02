@@ -4,21 +4,25 @@ import { useRouter } from 'vue-router'
 import { apiFetch } from '../api/client'
 
 // Formulário de recarga compartilhado.
-// - Sem props (aba Recarga do Caixa): a pessoa digita o ID do usuário.
+// - Sem props (aba Recarga do Caixa): a pessoa busca o usuário pelo nome.
 // - Com usuarioId/usuarioNome (modal do mapa de PCs): o ID já vem pronto e só o nome aparece.
 const props = defineProps({
   usuarioId: { type: Number, default: null },
   usuarioNome: { type: String, default: '' },
 })
-// 'sucesso' avisa quem usa o formulário (ex.: o modal, para fechar sozinho).
 const emit = defineEmits(['sucesso'])
 
 const router = useRouter()
 const nomeOperador = ref('')
 const carregandoOperador = ref(true)
-// Campos numéricos guardados como texto (igual ao input controlado do React);
-// a conversão para número acontece só no envio.
-const usuarioIdDigitado = ref('')
+
+const buscaUsuario = ref('')
+const resultadosBusca = ref([])
+const buscandoUsuarios = ref(false)
+const usuarioSelecionado = ref(null)
+const mostrarResultados = ref(false)
+let buscaTimeoutId = null
+
 const valor = ref('')
 const enviando = ref(false)
 const mensagemSucesso = ref('')
@@ -52,8 +56,47 @@ watch(mensagemSucesso, (mensagem, _antiga, onCleanup) => {
   onCleanup(() => clearTimeout(timeoutId))
 })
 
+watch(buscaUsuario, (valorDigitado) => {
+  // Selecionar preenche o próprio campo com o nome, o que dispararia esse watch de
+  // novo e zeraria a seleção; se o valor já é exatamente o nome selecionado, ignora.
+  if (usuarioSelecionado.value && valorDigitado === usuarioSelecionado.value.nome) return
+
+  usuarioSelecionado.value = null
+  clearTimeout(buscaTimeoutId)
+
+  if (!valorDigitado || valorDigitado.trim().length < 2) {
+    resultadosBusca.value = []
+    return
+  }
+
+  buscaTimeoutId = setTimeout(async () => {
+    buscandoUsuarios.value = true
+    try {
+      resultadosBusca.value = await apiFetch(`/api/usuarios/buscar?nome=${encodeURIComponent(valorDigitado)}`)
+      mostrarResultados.value = true
+    } catch (err) {
+      resultadosBusca.value = []
+    } finally {
+      buscandoUsuarios.value = false
+    }
+  }, 300)
+})
+
+function selecionarUsuario(usuario) {
+  usuarioSelecionado.value = usuario
+  buscaUsuario.value = usuario.nome
+  resultadosBusca.value = []
+  mostrarResultados.value = false
+}
+
 async function handleSubmit() {
   erro.value = ''
+
+  if (!usuarioFixo.value && !usuarioSelecionado.value) {
+    erro.value = 'Selecione um usuário da lista antes de adicionar saldo.'
+    return
+  }
+
   enviando.value = true
 
   try {
@@ -61,13 +104,14 @@ async function handleSubmit() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        usuarioId: usuarioFixo.value ? props.usuarioId : Number(usuarioIdDigitado.value),
+        usuarioId: usuarioFixo.value ? props.usuarioId : usuarioSelecionado.value.id,
         valor: Number(valor.value),
         operador: nomeOperador.value,
       }),
     })
     mensagemSucesso.value = 'Saldo adicionado com sucesso.'
-    usuarioIdDigitado.value = ''
+    buscaUsuario.value = ''
+    usuarioSelecionado.value = null
     valor.value = ''
     emit('sucesso')
   } catch (err) {
@@ -89,20 +133,43 @@ async function handleSubmit() {
       <span class="font-display font-semibold text-text-primary">{{ usuarioNome }}</span>
     </p>
 
-    <div v-else>
-      <label for="recargaUsuarioId" class="mb-1 block text-sm text-text-muted">ID do Usuário</label>
+    <div v-else class="relative">
+      <label for="recargaUsuarioNome" class="mb-1 block text-sm text-text-muted">Usuário</label>
       <div :class="campoClassName">
         <input
-          id="recargaUsuarioId"
-          name="usuarioId"
-          type="number"
+          id="recargaUsuarioNome"
+          name="usuarioNome"
+          type="text"
+          autocomplete="off"
           required
-          placeholder="ID do usuário"
-          :value="usuarioIdDigitado"
+          placeholder="Digite o nome do usuário"
+          v-model="buscaUsuario"
           :class="inputClassName"
-          @input="usuarioIdDigitado = $event.target.value"
+          @focus="mostrarResultados = true"
         />
       </div>
+
+      <ul
+        v-if="mostrarResultados && resultadosBusca.length > 0"
+        class="absolute z-10 mt-1 w-full overflow-hidden rounded-lg border border-purple-deep bg-bg-panel shadow-lg"
+      >
+        <li
+          v-for="usuario in resultadosBusca"
+          :key="usuario.id"
+          class="cursor-pointer px-4 py-2 text-text-primary hover:bg-purple-deep/40"
+          @mousedown.prevent="selecionarUsuario(usuario)"
+        >
+          {{ usuario.nome }}
+          <span class="ml-2 text-xs text-text-muted">{{ usuario.email }}</span>
+        </li>
+      </ul>
+
+      <p
+        v-if="mostrarResultados && buscaUsuario.trim().length >= 2 && !buscandoUsuarios && resultadosBusca.length === 0"
+        class="mt-1 text-xs text-text-muted"
+      >
+        Nenhum usuário encontrado.
+      </p>
     </div>
 
     <div>

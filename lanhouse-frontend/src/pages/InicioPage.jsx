@@ -50,34 +50,41 @@ function ClockIcon() {
 
 function DiamondIcon() {
   return (
-    <svg
-      className="h-5 w-5 text-text-primary"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2 9h20L12 21 2 9z" />
-      <path d="M2 9 9 3h6l7 6M9 3l3 6-3 12M15 3l-3 6 3 12" />
+    <svg className="h-7 w-9" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="asaDiamanteIcone" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#e8fdff" />
+          <stop offset="100%" stopColor="#0e7490" />
+        </linearGradient>
+        <linearGradient id="centroDiamanteIcone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#9af5ff" />
+          <stop offset="100%" stopColor="#0369a1" />
+        </linearGradient>
+      </defs>
+      <path d="M58 40 C40 36 24 28 8 14 C18 30 14 40 6 44 C18 46 24 54 24 62 C32 52 44 46 58 48 Z" fill="url(#asaDiamanteIcone)" opacity="0.95" />
+      <path d="M62 40 C80 36 96 28 112 14 C102 30 106 40 114 44 C102 46 96 54 96 62 C88 52 76 46 62 48 Z" fill="url(#asaDiamanteIcone)" opacity="0.95" />
+      <path d="M60 20 L76 34 L68 56 L60 78 L52 56 L44 34 Z" fill="url(#centroDiamanteIcone)" stroke="#e8fdff" strokeWidth="2" />
     </svg>
   )
 }
 
 function CrownIcon() {
   return (
-    <svg
-      className="h-5 w-5 text-text-primary"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinejoin="round"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M3 19h18M4 19l-1.5-11L8 12l4-8 4 8 5.5-4L20 19" />
+    <svg className="h-7 w-9" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="asaMestreIcone" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f3dfa0" />
+          <stop offset="100%" stopColor="#b8860b" />
+        </linearGradient>
+        <linearGradient id="centroMestreIcone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#d9a0ff" />
+          <stop offset="100%" stopColor="#472463" />
+        </linearGradient>
+      </defs>
+      <path d="M58 40 C40 36 24 28 8 14 C18 30 14 40 6 44 C18 46 24 54 24 62 C32 52 44 46 58 48 Z" fill="url(#asaMestreIcone)" opacity="0.95" />
+      <path d="M62 40 C80 36 96 28 112 14 C102 30 106 40 114 44 C102 46 96 54 96 62 C88 52 76 46 62 48 Z" fill="url(#asaMestreIcone)" opacity="0.95" />
+      <path d="M60 22 L78 30 V54 C78 68 69 76 60 80 C51 76 42 68 42 54 V30 Z" fill="url(#centroMestreIcone)" stroke="#f3dfa0" strokeWidth="2" />
+      <circle cx="60" cy="48" r="6" fill="#f3dfa0" />
     </svg>
   )
 }
@@ -222,25 +229,28 @@ function CorujaoCard({ opcoes, aviso, selecionado, onSelect }) {
         {aviso && (
           <p className="text-center text-sm text-text-muted">{aviso}</p>
         )}
-        {!aviso &&
-          opcoes.map((opcao) => {
-            const ativo = selecionado === opcao.id
-            return (
-              <button
-                key={opcao.id}
-                type="button"
-                onClick={() => onSelect(opcao.id)}
-                className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-glow ${
-                  ativo
-                    ? 'border-purple-glow bg-purple-deep/10 shadow-[0_0_16px_2px_rgba(201,166,224,0.35)]'
-                    : 'border-purple-deep/40 hover:border-purple-mid'
-                }`}
-              >
-                <span className="font-body text-text-primary">{opcao.nome}</span>
-                <span className="font-body text-sm text-text-muted">Valor a definir</span>
-              </button>
-            )
-          })}
+        {!aviso && (
+          <div className="flex flex-1 flex-col justify-between gap-3">
+            {opcoes.map((opcao) => {
+              const ativo = selecionado === opcao.id
+              return (
+                <button
+                  key={opcao.id}
+                  type="button"
+                  onClick={() => onSelect(opcao.id)}
+                  className={`flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-glow ${
+                    ativo
+                      ? 'border-purple-glow bg-purple-deep/10 shadow-[0_0_16px_2px_rgba(201,166,224,0.35)]'
+                      : 'border-purple-deep/40 hover:border-purple-mid'
+                  }`}
+                >
+                  <span className="font-body text-text-primary">{opcao.nome}</span>
+                  <span className="font-body text-sm text-text-muted">Valor a definir</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         {/* mt-auto: o botão fica no pé do card, alinhado mesmo quando o card estica. */}
         <button
@@ -577,7 +587,6 @@ function InicioPage() {
           <div className="order-4 flex flex-col items-center md:order-none">
             {pacoteSelecionado && (
               <p className="mb-4 text-center font-body text-text-muted">
-                Selecionado: {categoriaSelecionada.nome} —{' '}
                 {formatDuracao(pacoteSelecionado.duracao)} —{' '}
                 {formatPreco(pacoteSelecionado.preco)}
               </p>
